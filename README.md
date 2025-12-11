@@ -1,102 +1,84 @@
-AI-Driven Quiz Generation & Weakness Detection System
+# 🧠 AI-Driven Quiz Generation & Weakness Detection System
 
-This project is an intelligent learning assistant that transforms PDF study materials into interactive quizzes using Groq LLMs and a lightweight RAG (Retrieval-Augmented Generation) workflow. It automatically extracts text from uploaded PDFs, retrieves the most relevant content using embeddings, generates high-quality MCQs, and analyzes user responses to detect topic-wise weaknesses.
+This project is an intelligent learning assistant that transforms PDF study materials into interactive quizzes using **Groq LLMs** and a lightweight **Retrieval-Augmented Generation (RAG)** workflow. It automatically extracts text from uploaded PDFs, retrieves the most relevant content using embeddings, generates high-quality Multiple-Choice Questions (MCQs), and analyzes user responses to detect topic-wise weaknesses.
 
-Built using FastAPI with fully asynchronous processing, the system offers fast response times, scalable design, and clean modular components — making it ideal for personalized learning, exam preparation, and AI-driven study tools.
+Built using **FastAPI** with fully asynchronous processing, the system offers fast response times, a scalable design, and clean modular components — making it ideal for personalized learning, exam preparation, and AI-driven study tools.
 
-🚀 Key Features
-📄 1. PDF-to-Quiz Generation
+---
 
-Extracts text from any uploaded PDF.
+## 🚀 Key Features
 
-Splits content into semantic chunks for better retrieval.
+### 📄 1. PDF-to-Quiz Generation
+* **Extracts text** from any uploaded PDF.
+* **Splits content** into semantic chunks for better retrieval.
+* Creates structured quizzes using **Groq Llama/Mixtral models**.
 
-Creates structured quizzes using Groq Llama models.
+### 🔍 2. RAG-Powered Question Generation
+* **Embeddings + FAISS** are used to retrieve only the most relevant text chunks (top-k retrieval).
+* Ensures MCQs directly reflect the core concepts inside the uploaded PDF.
+* Results in **accurate, context-aligned** questions, minimizing LLM hallucination.
 
-🔍 2. RAG-Powered Question Generation
+### 🧠 3. AI-Generated MCQs
+Each question is generated in a clean **JSON format** perfect for UI integration, and includes:
+* The Question prompt
+* **4 Options**
+* **Correct Answer**
+* **Topic/Skill Tags** (for weakness detection)
+* **Difficulty Label** (Easy, Medium, Hard)
 
-Embeddings + FAISS used to retrieve only the most relevant chunks.
+### 📊 4. Weakness Detection
+Evaluates user answers against the correct answers and their associated tags to identify:
+* **Topics/Skills** they struggle with (high-frequency incorrect tags).
+* **Patterns** of incorrect choices.
+* Areas needing immediate revision, supporting **personalized, adaptive learning**.
 
-Ensures MCQs reflect the core concepts inside the uploaded PDF.
+### ⚡ 5. Async FastAPI Backend
+A robust, high-performance backend with **fully asynchronous pipelines** for:
+* PDF parsing and chunking
+* RAG retrieval and indexing
+* MCQ generation (Leveraging Groq's high-speed inference)
+* Performance scoring and analysis
+This structure enables **fast and scalable** quiz creation and delivery.
 
-Results in accurate, context-aligned questions.
+---
 
-🧠 3. AI-Generated MCQs
+## 🛠 Tech Stack
 
-Each question includes:
+| Component | Tools/Technologies Used | Purpose |
+| :--- | :--- | :--- |
+| **Backend** | FastAPI, Python, `asyncio` | High-speed, scalable API framework |
+| **AI/LLMs** | **Groq API** (Llama 3 / Mixtral models) | Fast, high-quality, on-demand MCQ generation |
+| **RAG/Vector DB** | **FAISS**, custom embedding pipeline | Efficient vector search and relevant context retrieval |
+| **Parsing** | `PyPDF` | Reliable PDF text extraction |
+| **Validation** | `Pydantic` | Data modeling and strict schema enforcement |
+| **Other Tools** | `NumPy`, `uuid`, `dotenv` config | Data manipulation, unique ID generation, environment management |
 
-4 options
+---
 
-Correct answer
+## 📘 How It Works (High-Level)
 
-Topic/skill tags
+The system operates via a streamlined 5-stage pipeline, leveraging the RAG pattern for context-aware generation.
 
-Difficulty label
 
-Clean JSON format perfect for UI integration.
 
-📊 4. Weakness Detection
+### 1. PDF Processing
+* The user uploads a PDF file.
+* Text is extracted from the PDF.
+* The continuous text is then **split into manageable, semantic chunks**.
 
-Evaluates user answers and identifies:
+### 2. Embedding & Indexing
+* Each text chunk is converted into a **high-dimensional embedding vector**.
+* These vectors are stored in a **FAISS vector index** for rapid search.
 
-Topics they struggle with
+### 3. Retrieval
+* To generate questions, the system selects a specific topic/concept.
+* It then uses the FAISS index to pull the **top-k relevant text chunks** as context.
 
-Patterns of incorrect choices
+### 4. LLM Question Generation
+* The retrieved context is passed to the **Groq LLM** along with a system prompt and a desired output schema.
+* The Groq LLM generates the **Question, Options, Correct Answer, Skill Tags, and Difficulty** in the required JSON format.
 
-Areas needing revision
-
-Designed for personalized, adaptive learning.
-
-⚡ 5. Async FastAPI Backend
-
-Fully asynchronous pipelines for:
-
-PDF parsing
-
-RAG retrieval
-
-MCQ generation
-
-Performance scoring
-
-Enables fast and scalable quiz creation.
-
-🛠 Tech Stack
-
-Backend: FastAPI, Python, asyncio
-AI/LLMs: Groq API (Llama 3 / Mixtral models)
-RAG: FAISS, custom embedding pipeline
-Parsing: PyPDF
-Validation: Pydantic
-Other Tools: NumPy, uuid, environment-based config
-
-📘 How It Works (High-Level)
-1. PDF Processing
-
-User uploads a PDF → text extracted → split into manageable chunks.
-
-2. Embedding & Indexing
-
-Each chunk is converted into an embedding → stored in a FAISS vector index.
-
-3. Retrieval
-
-When generating MCQs, the system pulls the top-k relevant text chunks.
-
-4. LLM Question Generation
-
-Groq LLM creates:
-
-Question
-
-Options
-
-Correct answer
-
-Skill tags
-
-Difficulty
-
-5. Weakness Analysis
-
-User submits answers → system compares with correct ones → identifies weak topics using tag frequency and incorrect pattern scoring.
+### 5. Weakness Analysis
+* After the user submits their quiz answers, the system compares them with the correct answers.
+* It aggregates the **tags** of all incorrectly answered questions to identify and quantify the user's **weakest topics**.
+* This data is used to provide targeted feedback and suggest personalized study material.
